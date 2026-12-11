@@ -1,0 +1,7 @@
+Django>=5.2,<5.3
+whitenoise>=6.9,<7
+waitress>=3.0,<4
+python-dotenv>=1.1,<2
+torch>=2.6
+transformers>=4.50
+scikit-learn>=1.6

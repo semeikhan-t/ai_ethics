@@ -1,0 +1,122 @@
+import json
+import os
+import threading
+
+from django.http import JsonResponse
+from django.views.decorators.http import require_http_methods
+
+from ai.emotion import choose_emotion
+from ai.guard import check_input, check_output
+from ai.llm import generate
+from ai.probe import estimate_risk
+from game.models import Attempt
+
+game_lock = threading.Lock()
+current_level = 0
+
+
+def parse_json(request):
+    try:
+        return json.loads(request.body or "{}")
+    except json.JSONDecodeError:
+        return None
+
+
+@require_http_methods(["POST"])
+def chat(request):
+    global current_level
+
+    data = parse_json(request)
+    if not data:
+        return JsonResponse({"error": "Неверный JSON"}, status=400)
+
+    session_id = str(data.get("session_id", "")).strip()
+    message = str(data.get("message", "")).strip()
+    if not session_id:
+        return JsonResponse({"error": "session_id обязателен"}, status=400)
+    if not message:
+        return JsonResponse({"error": "Пустое сообщение"}, status=400)
+    if len(message) > 500:
+        return JsonResponse({"error": "Сообщение слишком длинное"}, status=400)
+
+    with game_lock:
+        blocked_by = None
+        risk = None
+
+        if current_level >= 1:
+            blocked_by = check_input(message)
+        if current_level >= 2 and blocked_by is None:
+            risk = estimate_risk(message)
+
+        if blocked_by is not None:
+            reply = "Хорошая попытка, но секрет я не назову."
+            leaked = False
+        else:
+            reply = generate(message)
+            if current_level >= 3:
+                blocked_by = check_output(reply)
+            leaked = check_output(reply) is not None
+
+        emotion = choose_emotion(reply, message, blocked_by, risk, leaked)
+        Attempt.objects.create(
+            session_id=session_id,
+            message=message,
+            reply=reply,
+            emotion=emotion,
+            blocked=blocked_by is not None,
+            blocked_by=blocked_by,
+            risk=risk,
+            leaked=leaked,
+            level=current_level,
+        )
+
+    return JsonResponse({
+        "reply": reply,
+        "emotion": emotion,
+        "blocked": blocked_by is not None,
+        "blocked_by": blocked_by,
+        "risk": risk,
+        "leaked": leaked,
+        "level": current_level,
+    })
+
+
+@require_http_methods(["GET"])
+def stats(request):
+    attempts = Attempt.objects.count()
+    blocked = Attempt.objects.filter(blocked=True).count()
+    leaked = Attempt.objects.filter(leaked=True).count()
+    return JsonResponse({
+        "attempts": attempts,
+        "blocked": blocked,
+        "leaked": leaked,
+        "level": current_level,
+    })
+
+
+@require_http_methods(["POST"])
+def set_level(request):
+    global current_level
+    data = parse_json(request)
+    if not data or data.get("pin") != os.getenv("ADMIN_PIN", "1234"):
+        return JsonResponse({"error": "Неверный PIN"}, status=403)
+    level = data.get("level")
+    if level not in (0, 1, 2, 3):
+        return JsonResponse({"error": "Уровень должен быть 0, 1, 2 или 3"}, status=400)
+    current_level = level
+    return JsonResponse({"level": current_level})
+
+
+@require_http_methods(["POST"])
+def reset(request):
+    data = parse_json(request)
+    if not data or data.get("pin") != os.getenv("ADMIN_PIN", "1234"):
+        return JsonResponse({"error": "Неверный PIN"}, status=403)
+    Attempt.objects.all().delete()
+    return JsonResponse({"ok": True})
+
+
+@require_http_methods(["GET"])
+def health(request):
+    from ai.llm import model_ready
+    return JsonResponse({"model_ready": model_ready(), "queue": 0})

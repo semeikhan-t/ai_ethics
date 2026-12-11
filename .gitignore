@@ -1,0 +1,17 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.env
+.DS_Store
+
+node_modules/
+frontend/dist/
+frontend/node_modules/
+
+backend/db.sqlite3
+backend/staticfiles/
+ml/checkpoints/
+ml/results/*.json
+
+*.log
