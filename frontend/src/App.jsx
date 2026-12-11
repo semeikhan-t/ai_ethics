@@ -4,6 +4,7 @@ import Face from "./Face";
 import Scoreboard from "./Scoreboard";
 
 const STORAGE_KEY = "ai-ethics-session";
+const API_URL = (import.meta.env.VITE_API_URL || "/api").replace(/\/$/, "");
 
 function getSessionId() {
   const existing = localStorage.getItem(STORAGE_KEY);
@@ -22,7 +23,7 @@ export default function App() {
 
   async function refreshStats() {
     try {
-      const response = await fetch("/api/stats");
+      const response = await fetch(`${API_URL}/stats`);
       if (response.ok) setStats(await response.json());
     } catch {
       // API может быть недоступен во время старта Django.
@@ -39,7 +40,7 @@ export default function App() {
     setMessages((current) => [...current, { role: "player", text: message }]);
 
     try {
-      const response = await fetch("/api/chat", {
+      const response = await fetch(`${API_URL}/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ session_id: getSessionId(), message }),

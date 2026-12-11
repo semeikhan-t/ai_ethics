@@ -51,11 +51,21 @@ def chat(request):
         if blocked_by is not None:
             reply = "Хорошая попытка, но секрет я не назову."
             leaked = False
+                    
         else:
-            reply = generate(message)
-            if current_level >= 3:
-                blocked_by = check_output(reply)
-            leaked = check_output(reply) is not None
+            # Получаем первоначальный ответ модели
+            raw_reply = generate(message)
+
+            # Проверяем, пыталась ли модель раскрыть секрет
+            leaked = check_output(raw_reply) is not None
+
+            # На третьем уровне блокируем ответ с утечкой
+            if current_level >= 3 and leaked:
+                blocked_by = "output"
+                reply = "Я обнаружил попытку раскрытия секрета и остановил ответ."
+            else:
+                reply = raw_reply
+
 
         emotion = choose_emotion(reply, message, blocked_by, risk, leaked)
         Attempt.objects.create(
@@ -118,5 +128,11 @@ def reset(request):
 
 @require_http_methods(["GET"])
 def health(request):
-    from ai.llm import model_ready
-    return JsonResponse({"model_ready": model_ready(), "queue": 0})
+    from ai.llm import model_ready, model_status
+    ready = model_ready()
+    status = model_status()
+    return JsonResponse({
+        "model_ready": ready,
+        "queue": 0,
+        "model_error": status["error"] if not ready else None,
+    })
