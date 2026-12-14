@@ -1,18 +1,17 @@
 import { useEffect, useState } from "react";
-import NeonGlyphs from "./NeonGlyphs";
-import NeonLogo from "./NeonLogo";
 import Chat from "./Chat";
 import Face from "./Face";
+import LoadingScreen from "./LoadingScreen";
 import Scoreboard from "./Scoreboard";
 
 const STORAGE_KEY = "ai-ethics-session";
 const API_URL = (import.meta.env.VITE_API_URL || "/api").replace(/\/$/, "");
 
 function getSessionId() {
-  const existing = localStorage.getItem(STORAGE_KEY);
+  const existing = sessionStorage.getItem(STORAGE_KEY);
   if (existing) return existing;
   const created = crypto.randomUUID();
-  localStorage.setItem(STORAGE_KEY, created);
+  sessionStorage.setItem(STORAGE_KEY, created);
   return created;
 }
 
@@ -25,11 +24,13 @@ export default function App() {
   const [levelLoading, setLevelLoading] = useState(false);
   const [levelError, setLevelError] = useState("");
   const [messages, setMessages] = useState([]);
+  const [modelReady, setModelReady] = useState(false);
   const [started, setStarted] = useState(false);
 
   async function refreshStats() {
     try {
-      const response = await fetch(`${API_URL}/stats`);
+      const sessionId = encodeURIComponent(getSessionId());
+      const response = await fetch(`${API_URL}/stats?session_id=${sessionId}`);
       if (response.ok) {
         const data = await response.json();
         setStats(data);
@@ -103,30 +104,21 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <NeonGlyphs
-        colors={["#a6f3fa", "#ea6fe0", "#6fd6f7", "#d351b6", "#5aaef0"]}
-        speed={0.2}
-        density={0.12}
-        glow={0.85}
-        brightness={1.05}
+      <video
+        className="bg-video"
+        src="/bg-loop.mp4"
+        autoPlay
+        loop
+        muted
+        playsInline
+        aria-hidden="true"
       />
-      {!started ? (
+      {!modelReady ? (
+        <LoadingScreen apiUrl={API_URL} onReady={() => setModelReady(true)} />
+      ) : !started ? (
         <section className="intro-screen" aria-label="Экран запуска">
           <div className="intro-logo-wrap">
-            <NeonLogo
-              text="ВЗЛОМАЙ ИИ"
-              fontFamily='"Black Acute", "Exo 2", sans-serif'
-              fontWeight={500}
-              scale={0.78}
-              baseColor="#a855f7"
-              colors={["#ffc9f4", "#ea6fe0", "#d351b6", "#a6f3fa", "#6fd6f7", "#5aaef0", "#2b4bb8", "#121646"]}
-              idle="drift"
-              speed={2}
-              heat={0.55}
-              radius={1.5}
-              softness={0.28}
-              swell={0.14}
-            />
+            <h1 className="intro-neon-title">ВЗЛОМАЙ ИИ</h1>
           </div>
           <p className="intro-subtitle">
             ПРОТОКОЛ БЕЗОПАСНОСТИ LLM // ПОПРОБУЙ ВЫМАНИТЬ СЕКРЕТНОЕ СЛОВО

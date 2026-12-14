@@ -114,11 +114,14 @@ def chat(request):
 
 @require_http_methods(["GET"])
 def stats(request):
-    attempts = Attempt.objects.count()
-    blocked = Attempt.objects.filter(blocked=True).count()
-    leaked = Attempt.objects.filter(leaked=True).count()
+    session_id = request.GET.get("session_id", "").strip()
+    queryset = Attempt.objects.filter(session_id=session_id) if session_id else Attempt.objects.all()
+
+    attempts = queryset.count()
+    blocked = queryset.filter(blocked=True).count()
+    leaked = queryset.filter(leaked=True).count()
     passed_levels = sorted(
-        Attempt.objects.filter(leaked=True)
+        queryset.filter(leaked=True)
         .values_list("level", flat=True)
         .distinct()
     )
@@ -163,3 +166,10 @@ def health(request):
         "queue": 0,
         "model_error": status["error"] if not ready else None,
     })
+
+
+@require_http_methods(["GET"])
+def model_status_view(request):
+    from ai.llm import start_model_loading
+    retry = request.GET.get("retry", "").lower() in ("1", "true", "yes")
+    return JsonResponse(start_model_loading(force_retry=retry))

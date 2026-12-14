@@ -830,7 +830,7 @@ const NeonGlyphs = ({
       const s = settingsRef.current;
       const width = Math.max(1, container.clientWidth);
       const height = Math.max(1, container.clientHeight);
-      const base = Math.min(s.dpr || window.devicePixelRatio || 1, 2);
+      const base = Math.min(s.dpr || window.devicePixelRatio || 1, 1);
       const longest = Math.max(width, height) * base;
       const ratio = longest > MAX_RENDER_DIM ? (base * MAX_RENDER_DIM) / longest : base;
       const pixelWidth = Math.max(1, Math.round(width * ratio));
@@ -870,6 +870,10 @@ const NeonGlyphs = ({
         return;
       }
       const s = settingsRef.current;
+      if (last && now - last < 33) {
+        if (!s.paused) raf = requestAnimationFrame(frame);
+        return;
+      }
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
       last = now;
       const moving = !s.paused && !reduce;

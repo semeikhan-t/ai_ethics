@@ -8,4 +8,5 @@ urlpatterns = [
     path("admin/level", views.set_level),
     path("admin/reset", views.reset),
     path("health", views.health),
+    path("model-status", views.model_status_view),
 ]
