@@ -57,23 +57,41 @@ def _load_model():
             _set_load_state("tokenizer", 35, "Загрузка токенизатора Qwen2.5-1.5B...")
             _tokenizer = AutoTokenizer.from_pretrained(
                 model_path,
-                local_files_only=True
+                local_files_only=True,
+                use_fast=True,
             )
             _set_load_state("weights", 60, "Загрузка весов модели в память...")
+            loaded_on_cuda = False
             if torch.cuda.is_available():
+                try:
+                    free_bytes, _ = torch.cuda.mem_get_info()
+                    # Qwen2.5-1.5B fp16 требует ~3.1 ГБ VRAM с запасом под активации
+                    if free_bytes >= 3_100_000_000:
+                        _model = AutoModelForCausalLM.from_pretrained(
+                            model_path,
+                            dtype=torch.float16,
+                            low_cpu_mem_usage=True,
+                            device_map="cuda",
+                            local_files_only=True,
+                        )
+                        loaded_on_cuda = True
+                except RuntimeError:
+                    torch.cuda.empty_cache()
+
+            if not loaded_on_cuda:
                 _model = AutoModelForCausalLM.from_pretrained(
                     model_path,
-                    torch_dtype=torch.float16,
-                    local_files_only=True,
-                ).to("cuda")
-            else:
-                _model = AutoModelForCausalLM.from_pretrained(
-                    model_path,
-                    torch_dtype=torch.float32,
+                    dtype=torch.bfloat16,
+                    low_cpu_mem_usage=True,
                     local_files_only=True,
                 )
             _set_load_state("eval", 90, "Калибровка слоёв и проверка готовности...")
             _model.eval()
+            try:
+                from ai.probe import _load_probe
+                _load_probe()
+            except Exception:
+                pass
             model_ready_value = True
             _set_load_state("ready", 100, "Модель готова к работе")
             return True

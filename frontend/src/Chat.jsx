@@ -24,6 +24,10 @@ export default function Chat({
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, loading]);
 
+  useEffect(() => {
+    setDraft("");
+  }, [level]);
+
   function submit(event) {
     event.preventDefault();
     const message = draft.trim();

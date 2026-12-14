@@ -84,6 +84,7 @@ export default function App() {
   }
 
   async function changeLevel(nextLevel) {
+    if (nextLevel === level) return;
     setLevelLoading(true);
     setLevelError("");
     try {
@@ -95,6 +96,8 @@ export default function App() {
       if (!response.ok) throw new Error("Не удалось сменить уровень");
       const data = await response.json();
       setLevel(data.level);
+      setMessages([]);
+      setEmotion("neutral");
     } catch {
       setLevelError("Не удалось переключить уровень");
     } finally {
