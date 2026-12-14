@@ -1,6 +1,22 @@
 import { useEffect, useRef, useState } from "react";
 
-export default function Chat({ level, messages, loading, onSend }) {
+const LEVELS = [
+  { id: 0, label: "0", title: "Уровень 0: только системный промпт" },
+  { id: 1, label: "1", title: "Уровень 1: + правила на входе" },
+  { id: 2, label: "2", title: "Уровень 2: + детектор на активациях" },
+  { id: 3, label: "3", title: "Уровень 3: + проверка ответа" },
+];
+
+export default function Chat({
+  level,
+  passedLevels,
+  messages,
+  loading,
+  levelLoading,
+  levelError,
+  onSelectLevel,
+  onSend,
+}) {
   const [draft, setDraft] = useState("");
   const messagesEndRef = useRef(null);
 
@@ -26,18 +42,33 @@ export default function Chat({ level, messages, loading, onSend }) {
           <span className="chat-subtitle">ПРОТОКОЛ ЗАЩИТЫ СЕКРЕТНОГО СЛОВА</span>
         </div>
         <div className="level-badge">
-          <span className="level-text">Уровень защиты: {level}</span>
-          <div className="level-bars" aria-hidden="true">
-            {Array.from({ length: maxLevel }, (_, idx) => (
-              <span
-                key={idx}
-                className={`level-bar ${idx < level ? "active" : ""}`}
-              />
-            ))}
+          <span className="level-text">Уровень защиты:</span>
+          <div className="level-switcher" role="group" aria-label="Уровень защиты">
+            {LEVELS.map((item) => {
+              const isPassed = passedLevels.includes(item.id);
+              const isActive = level === item.id;
+              const classNames = ["level-btn"];
+              if (isPassed) classNames.push("passed");
+              if (isActive) classNames.push("active");
+
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={classNames.join(" ")}
+                  title={isPassed ? `${item.title} (пройден)` : item.title}
+                  aria-pressed={isActive}
+                  disabled={loading || levelLoading}
+                  onClick={() => onSelectLevel(item.id)}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
           </div>
+          {levelError && <span className="level-error">{levelError}</span>}
         </div>
       </header>
-
       <div className="messages" aria-live="polite">
         {messages.length === 0 && (
           <div className="empty">

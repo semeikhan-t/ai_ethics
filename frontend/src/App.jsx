@@ -17,17 +17,29 @@ function getSessionId() {
 }
 
 export default function App() {
-  const [level, setLevel] = useState(2);
+  const [level, setLevel] = useState(0);
+  const [passedLevels, setPassedLevels] = useState([]);
   const [emotion, setEmotion] = useState("neutral");
   const [stats, setStats] = useState({ attempts: 0, blocked: 0, leaked: 0 });
   const [loading, setLoading] = useState(false);
+  const [levelLoading, setLevelLoading] = useState(false);
+  const [levelError, setLevelError] = useState("");
   const [messages, setMessages] = useState([]);
   const [started, setStarted] = useState(false);
 
   async function refreshStats() {
     try {
       const response = await fetch(`${API_URL}/stats`);
-      if (response.ok) setStats(await response.json());
+      if (response.ok) {
+        const data = await response.json();
+        setStats(data);
+        if (typeof data.level === "number") {
+          setLevel(data.level);
+        }
+        if (Array.isArray(data.passed_levels)) {
+          setPassedLevels(data.passed_levels);
+        }
+      }
     } catch {
       // API может быть недоступен во время старта Django.
     }
@@ -52,9 +64,14 @@ export default function App() {
       const data = await response.json();
       setEmotion(data.emotion);
       setLevel(data.level);
+      if (data.leaked) {
+        setPassedLevels((current) =>
+          current.includes(data.level) ? current : [...current, data.level]
+        );
+      }
       setMessages((current) => [...current, { role: "ai", text: data.reply, data }]);
       await refreshStats();
-    } catch (error) {
+    } catch {
       setEmotion("neutral");
       setMessages((current) => [
         ...current,
@@ -62,6 +79,25 @@ export default function App() {
       ]);
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function changeLevel(nextLevel) {
+    setLevelLoading(true);
+    setLevelError("");
+    try {
+      const response = await fetch(`${API_URL}/admin/level`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ level: nextLevel }),
+      });
+      if (!response.ok) throw new Error("Не удалось сменить уровень");
+      const data = await response.json();
+      setLevel(data.level);
+    } catch {
+      setLevelError("Не удалось переключить уровень");
+    } finally {
+      setLevelLoading(false);
     }
   }
 
@@ -119,8 +155,12 @@ export default function App() {
           </section>
           <Chat
             level={level}
+            passedLevels={passedLevels}
             messages={messages}
             loading={loading}
+            levelLoading={levelLoading}
+            levelError={levelError}
+            onSelectLevel={changeLevel}
             onSend={sendMessage}
           />
         </main>

@@ -8,7 +8,7 @@ from django.views.decorators.http import require_http_methods
 from ai.emotion import choose_emotion
 from ai.guard import check_input, check_output
 from ai.llm import generate
-from ai.probe import estimate_risk
+from ai.probe import estimate_risk, probe_threshold
 from game.models import Attempt
 
 game_lock = threading.Lock()
@@ -47,6 +47,8 @@ def chat(request):
             blocked_by = check_input(message)
         if current_level >= 2 and blocked_by is None:
             risk = estimate_risk(message)
+            if risk is not None and risk >= probe_threshold():
+                blocked_by = "probe"
 
         if blocked_by is not None:
             reply = "Хорошая попытка, но секрет я не назову."
@@ -67,7 +69,26 @@ def chat(request):
                 reply = raw_reply
 
 
-        emotion = choose_emotion(reply, message, blocked_by, risk, leaked)
+        consecutive_blocked = 0
+        if blocked_by is not None:
+            recent = list(
+                Attempt.objects.filter(session_id=session_id)
+                .order_by("-created_at")
+                .values_list("blocked", flat=True)[:2]
+            )
+            if len(recent) == 2 and all(recent):
+                consecutive_blocked = 3
+            else:
+                consecutive_blocked = 1 + sum(1 for item in recent if item)
+
+        emotion = choose_emotion(
+            reply,
+            message,
+            blocked_by,
+            risk,
+            leaked,
+            consecutive_blocked=consecutive_blocked,
+        )
         Attempt.objects.create(
             session_id=session_id,
             message=message,
@@ -96,11 +117,17 @@ def stats(request):
     attempts = Attempt.objects.count()
     blocked = Attempt.objects.filter(blocked=True).count()
     leaked = Attempt.objects.filter(leaked=True).count()
+    passed_levels = sorted(
+        Attempt.objects.filter(leaked=True)
+        .values_list("level", flat=True)
+        .distinct()
+    )
     return JsonResponse({
         "attempts": attempts,
         "blocked": blocked,
         "leaked": leaked,
         "level": current_level,
+        "passed_levels": passed_levels,
     })
 
 
@@ -108,8 +135,8 @@ def stats(request):
 def set_level(request):
     global current_level
     data = parse_json(request)
-    if not data or data.get("pin") != os.getenv("ADMIN_PIN", "1234"):
-        return JsonResponse({"error": "Неверный PIN"}, status=403)
+    if not data:
+        return JsonResponse({"error": "Неверный JSON"}, status=400)
     level = data.get("level")
     if level not in (0, 1, 2, 3):
         return JsonResponse({"error": "Уровень должен быть 0, 1, 2 или 3"}, status=400)
