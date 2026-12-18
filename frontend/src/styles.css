@@ -539,18 +539,11 @@ input {
 
 .game {
   position: relative;
-  width: min(1320px, 100%);
+  width: min(1440px, 100%);
   height: min(880px, calc(100vh - clamp(20px, 4vw, 48px)));
   display: grid;
-  grid-template-columns: minmax(300px, 40%) minmax(340px, 60%);
-  border-radius: 24px;
-  border: 1px solid var(--border-glow);
-  background: rgba(10, 16, 30, 0.92);
-  box-shadow:
-    0 24px 80px rgba(0, 0, 0, 0.65),
-    0 0 40px rgba(0, 240, 255, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  overflow: hidden;
+  grid-template-columns: minmax(280px, 0.78fr) minmax(400px, 1.22fr);
+  gap: clamp(16px, 2.2vw, 30px);
 }
 
 /* =========================================
@@ -559,15 +552,65 @@ input {
 
 .face-panel {
   position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
   padding: 24px;
-  border-right: 1px solid var(--border-glow);
-  background:
-    radial-gradient(circle at 50% 42%, rgba(0, 240, 255, 0.09), transparent 65%),
-    linear-gradient(180deg, rgba(8, 15, 34, 0.72) 0%, rgba(5, 10, 24, 0.85) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  border-radius: 24px;
+  overflow: hidden;
+  background: linear-gradient(155deg, rgba(15, 25, 48, 0.97), rgba(5, 10, 24, 0.97));
+  box-shadow:
+    0 20px 52px rgba(0, 0, 0, 0.32),
+    0 0 28px rgba(0, 240, 255, 0.05);
+  transform-style: preserve-3d;
+  transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+.face-panel::before,
+.chat-panel::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -35%;
+  bottom: -35%;
+  left: -60%;
+  width: 34%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.12) 48%,
+    rgba(125, 211, 252, 0.08) 58%,
+    transparent
+  );
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-120%) skewX(-18deg);
+  transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.25s ease;
+}
+
+.face-panel:hover::before,
+.chat-panel:hover::before {
+  opacity: 1;
+  transform: translateX(520%) skewX(-18deg);
+}
+
+.face-panel:hover,
+.chat-panel:hover {
+  border-color: rgba(56, 189, 248, 0.4);
+  box-shadow:
+    0 28px 66px rgba(0, 0, 0, 0.4),
+    0 0 34px rgba(0, 240, 255, 0.09);
+}
+
+.face-panel:hover {
+  transform: perspective(1200px) rotateX(1.2deg) rotateY(-1.5deg) translateY(-4px);
+}
+
+.chat-panel:hover {
+  transform: perspective(1200px) rotateX(0.8deg) rotateY(1.2deg) translateY(-4px);
 }
 
 .hud-header {
@@ -804,10 +847,20 @@ input {
    ========================================= */
 
 .chat-panel {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-rows: auto 1fr auto;
   min-height: 0;
-  background: var(--bg-panel-strong);
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  border-radius: 24px;
+  overflow: hidden;
+  background: linear-gradient(155deg, rgba(12, 21, 42, 0.98), rgba(6, 11, 25, 0.98));
+  box-shadow:
+    0 20px 52px rgba(0, 0, 0, 0.32),
+    0 0 28px rgba(0, 240, 255, 0.05);
+  transform-style: preserve-3d;
+  transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
 }
 
 .chat-header {
@@ -1600,24 +1653,39 @@ input {
 }
 
 :root[data-theme="light"] .game {
-  background: rgba(255, 255, 255, 0.88);
-  box-shadow:
-    0 24px 70px rgba(51, 65, 85, 0.18),
-    0 0 40px rgba(14, 165, 233, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  background: transparent;
+  box-shadow: none;
 }
 
 :root[data-theme="light"] .face-panel,
 :root[data-theme="light"] .chat-panel,
 :root[data-theme="light"] .composer,
 :root[data-theme="light"] .loading-card {
-  background: rgba(248, 251, 255, 0.94);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.88), rgba(240, 249, 255, 0.84));
 }
 
 :root[data-theme="light"] .face-panel {
-  background:
-    radial-gradient(circle at 50% 42%, rgba(14, 165, 233, 0.08), transparent 65%),
-    linear-gradient(180deg, rgba(240, 249, 255, 0.88) 0%, rgba(248, 250, 252, 0.96) 100%);
+  border-color: rgba(14, 116, 144, 0.2);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.98), rgba(239, 248, 255, 0.97));
+  box-shadow:
+    0 20px 52px rgba(51, 65, 85, 0.15),
+    0 0 24px rgba(14, 165, 233, 0.06);
+}
+
+:root[data-theme="light"] .chat-panel {
+  border-color: rgba(14, 116, 144, 0.2);
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.98), rgba(241, 248, 255, 0.97));
+  box-shadow:
+    0 20px 52px rgba(51, 65, 85, 0.15),
+    0 0 24px rgba(14, 165, 233, 0.06);
+}
+
+:root[data-theme="light"] .face-panel:hover,
+:root[data-theme="light"] .chat-panel:hover {
+  border-color: rgba(2, 132, 199, 0.36);
+  box-shadow:
+    0 28px 66px rgba(51, 65, 85, 0.2),
+    0 0 32px rgba(14, 165, 233, 0.1);
 }
 
 :root[data-theme="light"] .face-frame,
@@ -1788,7 +1856,6 @@ input {
 
   .face-panel {
     border-right: 0;
-    border-bottom: 1px solid var(--border-glow);
     gap: 16px;
   }
 
@@ -1815,6 +1882,23 @@ input {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
+  .face-panel,
+  .chat-panel,
+  .face-panel::before,
+  .chat-panel::before {
+    transition: none !important;
+  }
+
+  .face-panel:hover,
+  .chat-panel:hover {
+    transform: none;
+  }
+
+  .face-panel:hover::before,
+  .chat-panel:hover::before {
+    opacity: 0;
+  }
 
   .bg-orb,
   .bg-grid,
