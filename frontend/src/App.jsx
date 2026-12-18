@@ -18,6 +18,11 @@ function getSessionId() {
 
 export default function App() {
   const [level, setLevel] = useState(0);
+  const [theme, setTheme] = useState(() => {
+    const saved = localStorage.getItem("ai-ethics-theme");
+    if (saved === "light" || saved === "dark") return saved;
+    return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  });
   const [passedLevels, setPassedLevels] = useState([]);
   const [emotion, setEmotion] = useState("neutral");
   const [stats, setStats] = useState({ attempts: 0, blocked: 0, leaked: 0 });
@@ -27,6 +32,11 @@ export default function App() {
   const [messages, setMessages] = useState([]);
   const [modelReady, setModelReady] = useState(false);
   const [started, setStarted] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("ai-ethics-theme", theme);
+  }, [theme]);
 
   async function refreshStats() {
     try {
@@ -109,14 +119,37 @@ export default function App() {
   return (
     <div className="app-shell">
       <video
+        key={theme}
         className="bg-video"
-        src="/bg-loop.mp4"
+        src={`/bg-loop(${theme}).mp4`}
         autoPlay
         loop
         muted
         playsInline
+        preload="auto"
         aria-hidden="true"
       />
+      <label className="theme-switch" title={theme === "dark" ? "Светлая тема" : "Тёмная тема"}>
+        <input
+          type="checkbox"
+          checked={theme === "dark"}
+          onChange={(event) => setTheme(event.target.checked ? "dark" : "light")}
+          aria-label={theme === "dark" ? "Включить светлую тему" : "Включить тёмную тему"}
+        />
+        <span className="theme-switch__container" aria-hidden="true">
+          <span className="theme-switch__clouds" />
+          <span className="theme-switch__stars">
+            <i /><i /><i /><i />
+          </span>
+          <span className="theme-switch__circle">
+            <span className="theme-switch__sun-moon">
+              <span className="theme-switch__moon">
+                <span /><span /><span />
+              </span>
+            </span>
+          </span>
+        </span>
+      </label>
       {!modelReady ? (
         <LoadingScreen apiUrl={API_URL} onReady={() => setModelReady(true)} />
       ) : !started ? (
@@ -141,7 +174,7 @@ export default function App() {
             sparkle
             hover="lap"
             clickPulse
-            theme="dark"
+            theme={theme}
             backgroundColor="linear-gradient(135deg, rgba(168, 85, 247, 0.32) 0%, rgba(90, 174, 240, 0.28) 50%, rgba(234, 111, 224, 0.32) 100%)"
             borderColor="rgba(166, 243, 250, 0.38)"
             onClick={() => setStarted(true)}
@@ -166,6 +199,7 @@ export default function App() {
             <Scoreboard stats={stats} />
           </section>
           <Chat
+            theme={theme}
             level={level}
             passedLevels={passedLevels}
             messages={messages}

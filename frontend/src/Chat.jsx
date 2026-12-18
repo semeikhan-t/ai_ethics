@@ -11,6 +11,7 @@ const LEVELS = [
 ];
 
 export default function Chat({
+  theme = "dark",
   level,
   passedLevels,
   messages,
@@ -72,7 +73,7 @@ export default function Chat({
           <GooeyNav
             className={`level-gooey${loading || levelLoading ? " level-gooey--disabled" : ""}`}
             size="sm"
-            theme="dark"
+            theme={theme}
             frame={false}
             color={passedLevels.includes(level) ? "#16a34a" : "#0ea5e9"}
             activeTextColor="#ffffff"
