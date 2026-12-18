@@ -3,6 +3,7 @@ import Chat from "./Chat";
 import Face from "./Face";
 import LoadingScreen from "./LoadingScreen";
 import Scoreboard from "./Scoreboard";
+import StarBorder from "./StarBorder";
 
 const STORAGE_KEY = "ai-ethics-session";
 const API_URL = (import.meta.env.VITE_API_URL || "/api").replace(/\/$/, "");
@@ -126,14 +127,30 @@ export default function App() {
           <p className="intro-subtitle">
             ПРОТОКОЛ БЕЗОПАСНОСТИ LLM // ПОПРОБУЙ ВЫМАНИТЬ СЕКРЕТНОЕ СЛОВО
           </p>
-          <button
-            type="button"
+          <StarBorder
+            as="button"
             className="start-button"
+            color="#a6f3fa"
+            trailColor="#ea6fe0"
+            duration={3.5}
+            thickness={1.5}
+            radius={14}
+            trailLength={0.35}
+            stars={2}
+            glow={0.75}
+            sparkle
+            hover="lap"
+            clickPulse
+            theme="dark"
+            backgroundColor="linear-gradient(135deg, rgba(168, 85, 247, 0.32) 0%, rgba(90, 174, 240, 0.28) 50%, rgba(234, 111, 224, 0.32) 100%)"
+            borderColor="rgba(166, 243, 250, 0.38)"
             onClick={() => setStarted(true)}
           >
-            <span className="start-button-glow" aria-hidden="true" />
+            <span className="start-button-glow-clip" aria-hidden="true">
+              <span className="start-button-glow" />
+            </span>
             <span className="start-button-text">НАЧАТЬ</span>
-          </button>
+          </StarBorder>
         </section>
       ) : (
         <main className="game game-enter">

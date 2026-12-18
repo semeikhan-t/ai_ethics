@@ -50,6 +50,8 @@ def _load_model():
             return True
         try:
             _set_load_state("importing", 15, "Инициализация нейросетевого движка PyTorch...")
+            # transformers 5.x подтягивает kernels-community/rotary (требует triton, отсутствующий на Windows)
+            os.environ.setdefault("USE_HUB_KERNELS", "NO")
             import torch
             from transformers import AutoModelForCausalLM, AutoTokenizer
 

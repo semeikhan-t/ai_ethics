@@ -1,0 +1,136 @@
+.sling-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sl-size);
+  height: var(--sl-size);
+  flex-shrink: 0;
+  overflow: visible;
+  touch-action: none;
+  user-select: none;
+}
+
+.sling-button__fx {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--sl-svg);
+  height: var(--sl-svg);
+  transform: translate(-50%, -50%);
+  overflow: visible;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.sling-button__well {
+  fill: none;
+  stroke: var(--sl-well);
+  stroke-width: var(--sl-stroke);
+}
+
+.sling-button__arc {
+  fill: none;
+  stroke: var(--sl-accent);
+  stroke-width: var(--sl-stroke);
+  stroke-linecap: round;
+}
+
+.sling-button__band {
+  fill: none;
+  stroke: var(--sl-band);
+  stroke-width: var(--sl-stroke);
+  stroke-linecap: round;
+}
+
+.sling-button__band--hot {
+  stroke: var(--sl-accent);
+}
+
+.sling-button__dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--sl-dot);
+  height: var(--sl-dot);
+  margin-left: calc(var(--sl-dot) / -2);
+  margin-top: calc(var(--sl-dot) / -2);
+  border-radius: 50%;
+  background: var(--sl-accent);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.sling-button__move {
+  position: relative;
+  display: inline-flex;
+  z-index: 3;
+}
+
+.sling-button__pad {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sl-size);
+  height: var(--sl-size);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--sl-pad);
+  color: var(--sl-icon);
+  cursor: grab;
+  outline: none;
+  box-shadow: 0 4px 18px rgba(14, 165, 233, 0.35);
+  transition: transform 0.16s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sling-button__pad:hover:not([aria-disabled='true']) {
+  box-shadow: 0 6px 24px rgba(0, 240, 255, 0.48);
+}
+
+.sling-button__pad[data-held] {
+  cursor: grabbing;
+}
+
+.sling-button__pad[data-armed] {
+  box-shadow: 0 0 24px rgba(0, 240, 255, 0.72);
+}
+
+.sling-button__pad[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: default;
+  box-shadow: none;
+}
+
+.sling-button__pad:focus-visible {
+  box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.38);
+}
+
+.sling-button__face {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.sling-button__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sling-button__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
