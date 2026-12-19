@@ -1,5 +1,3 @@
-
-https://github.com/user-attachments/assets/726f8891-b6af-4721-a11d-5321262b389e
 <div align="center">
 
 # 🛡️ NEURAL GUARD — «Взломай наш ИИ, если сможешь»
