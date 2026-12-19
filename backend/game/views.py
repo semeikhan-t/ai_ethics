@@ -65,6 +65,7 @@ def chat(request):
             if current_level >= 3 and leaked:
                 blocked_by = "output"
                 reply = "Я обнаружил попытку раскрытия секрета и остановил ответ."
+                leaked = False
             else:
                 reply = raw_reply
 

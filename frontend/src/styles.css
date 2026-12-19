@@ -432,7 +432,6 @@ input {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  text-shadow: 0 0 24px rgba(168, 85, 247, 0.35);
 }
 
 .intro-subtitle {
@@ -441,7 +440,6 @@ input {
   font-size: clamp(0.74rem, 1.4vw, 0.92rem);
   letter-spacing: 0.16em;
   color: rgba(166, 243, 250, 0.85);
-  text-shadow: 0 0 14px rgba(111, 214, 247, 0.4);
 }
 
 .start-button {
@@ -463,10 +461,8 @@ input {
   overflow: visible;
   box-shadow:
     inset 0 0 0 var(--star-border-thickness, 1.5px) var(--star-border-track, rgba(166, 243, 250, 0.38)),
-    0 0 28px rgba(234, 111, 224, 0.35),
-    0 0 60px rgba(111, 214, 247, 0.2),
-    inset 0 0 18px rgba(166, 243, 250, 0.18);
-  transition: transform 0.22s ease, box-shadow 0.25s ease;
+    0 8px 24px rgba(14, 165, 233, 0.2);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .start-button-glow-clip {
@@ -497,16 +493,13 @@ input {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 0 10px rgba(166, 243, 250, 0.55));
 }
 
 .start-button:hover {
-  transform: translateY(-3px) scale(1.03);
+  transform: translateY(-2px) scale(1.02);
   box-shadow:
-    inset 0 0 0 var(--star-border-thickness, 1.5px) rgba(255, 201, 244, 0.7),
-    0 0 38px rgba(234, 111, 224, 0.58),
-    0 0 80px rgba(111, 214, 247, 0.36),
-    inset 0 0 24px rgba(166, 243, 250, 0.32);
+    inset 0 0 0 var(--star-border-thickness, 1.5px) rgba(255, 201, 244, 0.65),
+    0 10px 28px rgba(111, 214, 247, 0.28);
 }
 
 .start-button:hover .start-button-glow {
@@ -562,55 +555,13 @@ input {
   border-radius: 24px;
   overflow: hidden;
   background: linear-gradient(155deg, rgba(15, 25, 48, 0.97), rgba(5, 10, 24, 0.97));
-  box-shadow:
-    0 20px 52px rgba(0, 0, 0, 0.32),
-    0 0 28px rgba(0, 240, 255, 0.05);
-  transform-style: preserve-3d;
-  transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
-}
-
-.face-panel::before,
-.chat-panel::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  top: -35%;
-  bottom: -35%;
-  left: -60%;
-  width: 34%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.12) 48%,
-    rgba(125, 211, 252, 0.08) 58%,
-    transparent
-  );
-  opacity: 0;
-  pointer-events: none;
-  transform: translateX(-120%) skewX(-18deg);
-  transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.25s ease;
-}
-
-.face-panel:hover::before,
-.chat-panel:hover::before {
-  opacity: 1;
-  transform: translateX(520%) skewX(-18deg);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+  transition: border-color 0.2s ease;
 }
 
 .face-panel:hover,
 .chat-panel:hover {
   border-color: rgba(56, 189, 248, 0.4);
-  box-shadow:
-    0 28px 66px rgba(0, 0, 0, 0.4),
-    0 0 34px rgba(0, 240, 255, 0.09);
-}
-
-.face-panel:hover {
-  transform: perspective(1200px) rotateX(1.2deg) rotateY(-1.5deg) translateY(-4px);
-}
-
-.chat-panel:hover {
-  transform: perspective(1200px) rotateX(0.8deg) rotateY(1.2deg) translateY(-4px);
 }
 
 .hud-header {
@@ -652,8 +603,6 @@ input {
   height: 7px;
   border-radius: 50%;
   background: currentColor;
-  box-shadow: 0 0 8px currentColor;
-  animation: pulseDot 1.6s ease-in-out infinite;
 }
 
 @keyframes pulseDot {
@@ -715,10 +664,8 @@ input {
     rgba(8, 10, 28, 0.72) 78%
   );
   border: 1px solid color-mix(in srgb, var(--emotion-color) 42%, transparent);
-  box-shadow:
-    inset 0 0 28px color-mix(in srgb, var(--emotion-color) 16%, transparent),
-    0 0 32px color-mix(in srgb, var(--emotion-color) 18%, transparent);
-  transition: color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+  box-shadow: 0 0 16px color-mix(in srgb, var(--emotion-color) 14%, transparent);
+  transition: color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .face-frame img {
@@ -726,7 +673,6 @@ input {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  filter: drop-shadow(0 0 14px color-mix(in srgb, var(--emotion-color) 35%, transparent));
 }
 
 .emotion-badge {
@@ -741,7 +687,6 @@ input {
   color: var(--emotion-color);
   background: rgba(8, 15, 34, 0.85);
   border: 1px solid color-mix(in srgb, var(--emotion-color) 40%, transparent);
-  box-shadow: 0 0 18px color-mix(in srgb, var(--emotion-color) 16%, transparent);
 }
 
 .emotion-dot {
@@ -749,7 +694,6 @@ input {
   height: 7px;
   border-radius: 50%;
   background: var(--emotion-color);
-  box-shadow: 0 0 8px var(--emotion-color);
 }
 
 /* Scoreboard */
@@ -838,7 +782,6 @@ input {
   height: 100%;
   border-radius: 999px;
   background: linear-gradient(90deg, var(--cyan), var(--emerald));
-  box-shadow: 0 0 12px rgba(52, 211, 153, 0.5);
   transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -856,11 +799,8 @@ input {
   border-radius: 24px;
   overflow: hidden;
   background: linear-gradient(155deg, rgba(12, 21, 42, 0.98), rgba(6, 11, 25, 0.98));
-  box-shadow:
-    0 20px 52px rgba(0, 0, 0, 0.32),
-    0 0 28px rgba(0, 240, 255, 0.05);
-  transform-style: preserve-3d;
-  transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+  transition: border-color 0.2s ease;
 }
 
 .chat-header {
@@ -939,12 +879,10 @@ input {
   height: 6px;
   border-radius: 50%;
   background: #4ade80;
-  box-shadow: 0 0 8px rgba(74, 222, 128, 0.8);
 }
 
 .gooey-nav__list--active .level-passed-dot {
   background: #ffffff;
-  box-shadow: 0 0 6px rgba(255, 255, 255, 0.75);
 }
 
 .level-error {
@@ -1081,7 +1019,7 @@ input {
   background: rgba(18, 28, 52, 0.78);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
   line-height: 1.5;
-  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+  animation: messageIn 0.18s ease-out;
 }
 
 .message.ai {
@@ -1148,7 +1086,6 @@ input {
   height: 6px;
   border-radius: 50%;
   background: var(--crimson);
-  box-shadow: 0 0 8px var(--crimson);
 }
 
 /* Thinking indicator */
@@ -1166,7 +1103,6 @@ input {
   height: 7px;
   border-radius: 50%;
   background: var(--cyan-bright);
-  box-shadow: 0 0 8px var(--cyan-bright);
   animation: bounceDot 1.25s infinite cubic-bezier(0.45, 0, 0.55, 1);
 }
 
@@ -1304,9 +1240,7 @@ input {
   padding: clamp(22px, 4vw, 34px);
   border-radius: 24px;
   border: 1px solid rgba(56, 189, 248, 0.32);
-  background: linear-gradient(160deg, rgba(10, 18, 38, 0.88) 0%, rgba(7, 12, 26, 0.94) 100%);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: linear-gradient(160deg, rgba(10, 18, 38, 0.96) 0%, rgba(7, 12, 26, 0.98) 100%);
   box-shadow:
     0 28px 80px rgba(0, 0, 0, 0.65),
     0 0 48px rgba(0, 240, 255, 0.12),
@@ -1367,7 +1301,6 @@ input {
   border-top-color: rgba(0, 240, 255, 0.85);
   border-right-color: rgba(56, 189, 248, 0.25);
   border-bottom-color: rgba(234, 111, 224, 0.45);
-  box-shadow: 0 0 24px rgba(0, 240, 255, 0.18);
   animation: spinCW 5.5s linear infinite;
 }
 
@@ -1392,9 +1325,6 @@ input {
   border-radius: 50%;
   background: radial-gradient(circle, rgba(0, 240, 255, 0.28) 0%, rgba(139, 92, 246, 0.22) 60%, rgba(10, 18, 38, 0.9) 100%);
   border: 1px solid rgba(166, 243, 250, 0.5);
-  box-shadow:
-    0 0 28px rgba(0, 240, 255, 0.35),
-    inset 0 0 18px rgba(234, 111, 224, 0.25);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1406,7 +1336,6 @@ input {
   font-weight: 700;
   letter-spacing: 0.04em;
   color: #f0f9ff;
-  text-shadow: 0 0 12px rgba(0, 240, 255, 0.8);
 }
 
 .loading-title-block {
@@ -1515,14 +1444,12 @@ input {
   height: 100%;
   border-radius: 999px;
   background: linear-gradient(90deg, #38bdf8 0%, #00f0ff 45%, #8b5cf6 80%, #ea6fe0 100%);
-  box-shadow: 0 0 18px rgba(0, 240, 255, 0.55);
   transition: width 0.22s ease-out;
   overflow: hidden;
 }
 
 .loading-bar-fill.is-error {
   background: linear-gradient(90deg, #fb7185, #f43f5e);
-  box-shadow: 0 0 16px rgba(251, 113, 133, 0.5);
 }
 
 .loading-bar-sheen {
@@ -1648,10 +1575,6 @@ input {
   }
 }
 
-:root[data-theme="light"] .bg-video {
-  opacity: 0.82;
-}
-
 :root[data-theme="light"] .game {
   background: transparent;
   box-shadow: none;
@@ -1667,25 +1590,18 @@ input {
 :root[data-theme="light"] .face-panel {
   border-color: rgba(14, 116, 144, 0.2);
   background: linear-gradient(155deg, rgba(255, 255, 255, 0.98), rgba(239, 248, 255, 0.97));
-  box-shadow:
-    0 20px 52px rgba(51, 65, 85, 0.15),
-    0 0 24px rgba(14, 165, 233, 0.06);
+  box-shadow: 0 12px 28px rgba(51, 65, 85, 0.12);
 }
 
 :root[data-theme="light"] .chat-panel {
   border-color: rgba(14, 116, 144, 0.2);
   background: linear-gradient(150deg, rgba(255, 255, 255, 0.98), rgba(241, 248, 255, 0.97));
-  box-shadow:
-    0 20px 52px rgba(51, 65, 85, 0.15),
-    0 0 24px rgba(14, 165, 233, 0.06);
+  box-shadow: 0 12px 28px rgba(51, 65, 85, 0.12);
 }
 
 :root[data-theme="light"] .face-panel:hover,
 :root[data-theme="light"] .chat-panel:hover {
   border-color: rgba(2, 132, 199, 0.36);
-  box-shadow:
-    0 28px 66px rgba(51, 65, 85, 0.2),
-    0 0 32px rgba(14, 165, 233, 0.1);
 }
 
 :root[data-theme="light"] .face-frame,
@@ -1698,8 +1614,8 @@ input {
 :root[data-theme="light"] .loading-bar-track,
 :root[data-theme="light"] .loading-stage-pill,
 :root[data-theme="light"] .loading-btn-ghost {
-  background: rgba(255, 255, 255, 0.86);
-  box-shadow: 0 8px 24px rgba(51, 65, 85, 0.08);
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: none;
 }
 
 :root[data-theme="light"] .chat-header {
@@ -1708,7 +1624,7 @@ input {
 
 :root[data-theme="light"] .message {
   background: rgba(255, 255, 255, 0.94);
-  box-shadow: 0 8px 24px rgba(51, 65, 85, 0.1);
+  box-shadow: 0 4px 12px rgba(51, 65, 85, 0.07);
 }
 
 :root[data-theme="light"] .message.ai {
@@ -1725,21 +1641,11 @@ input {
   text-shadow: none;
 }
 
-:root[data-theme="light"] .intro-neon-title,
-:root[data-theme="light"] .loading-title,
-:root[data-theme="light"] .chat-title {
-  filter: saturate(0.85);
-}
-
 :root[data-theme="light"] .intro-neon-title {
   background: linear-gradient(90deg, #0369a1 0%, #0891b2 48%, #7c3aed 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  text-shadow:
-    0 2px 0 rgba(255, 255, 255, 0.9),
-    0 8px 24px rgba(14, 116, 144, 0.18);
-  filter: none;
 }
 
 :root[data-theme="light"] .start-button {
@@ -1747,10 +1653,8 @@ input {
   background: linear-gradient(135deg, rgba(224, 242, 254, 0.98), rgba(237, 233, 254, 0.98));
   color: #0f172a;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    inset 0 0 0 1px rgba(14, 116, 144, 0.10),
-    0 12px 30px rgba(51, 65, 85, 0.14),
-    0 0 24px rgba(14, 165, 233, 0.10);
+    inset 0 0 0 1px rgba(14, 116, 144, 0.1),
+    0 8px 20px rgba(51, 65, 85, 0.12);
 }
 
 :root[data-theme="light"] .start-button-text {
@@ -1758,13 +1662,11 @@ input {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: none;
 }
 
 :root[data-theme="light"] .level-gooey {
   border-color: rgba(14, 116, 144, 0.18);
   background: rgba(255, 255, 255, 0.82);
-  box-shadow: 0 8px 20px rgba(51, 65, 85, 0.08);
 }
 
 :root[data-theme="light"] .chat-subtitle,

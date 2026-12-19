@@ -13,7 +13,6 @@
   background: var(--gn-frame);
   border: 1px solid var(--gn-frame-edge);
   box-shadow: var(--gn-frame-shadow);
-  backdrop-filter: blur(12px);
 }
 
 .gooey-nav__rim {

@@ -287,7 +287,7 @@ const GooeyNav = ({
 
     const measure = () => {
       const box = stage.getBoundingClientRect();
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
       view.width = box.width;
       view.height = box.height;
       const outerWidth = box.width + MARGIN * 2;
@@ -532,6 +532,7 @@ const GooeyNav = ({
 
     const frame = now => {
       raf = 0;
+      if (disposed || document.hidden) return;
       const s = settingsRef.current;
       const dt = Math.min(0.05, (now - last) / 1000 || 0);
       last = now;

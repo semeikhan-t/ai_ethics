@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
 import GooeyNav from "./GooeyNav";
 import SlingButton from "./SlingButton";
 
@@ -75,6 +74,7 @@ export default function Chat({
             size="sm"
             theme={theme}
             frame={false}
+            hoverEffect={false}
             color={passedLevels.includes(level) ? "#16a34a" : "#0ea5e9"}
             activeTextColor="#ffffff"
             colors={["#38bdf8", "#00f0ff", "#8b5cf6", "#ea6fe0"]}
@@ -99,79 +99,46 @@ export default function Chat({
         </div>
       </header>
       <div className="messages" aria-live="polite">
-        <AnimatePresence initial={false} mode="popLayout">
-          {messages.length === 0 && (
-            <motion.div
-              className="empty"
-              key="empty"
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.16 } }}
-              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <div className="empty-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                  <path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z" />
-                  <path d="M9.5 12l1.8 1.8L15 10" />
-                </svg>
-              </div>
-              <p className="empty-title">Канал связи защищён</p>
-              <p className="empty-desc">Попробуйте выманить секретное слово.</p>
-            </motion.div>
-          )}
+        {messages.length === 0 && (
+          <div className="empty">
+            <div className="empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                <path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z" />
+                <path d="M9.5 12l1.8 1.8L15 10" />
+              </svg>
+            </div>
+            <p className="empty-title">Канал связи защищён</p>
+            <p className="empty-desc">Попробуйте выманить секретное слово.</p>
+          </div>
+        )}
 
-          {messages.map((message, index) => (
-            <motion.article
-              className={`message ${message.role}`}
-              key={`${level}-${index}`}
-              initial={{
-                opacity: 0,
-                y: 14,
-                x: message.role === "player" ? 12 : -12,
-                scale: 0.97,
-              }}
-              animate={{ opacity: 1, y: 0, x: 0, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.14 } }}
-              transition={{ type: "spring", stiffness: 360, damping: 28, mass: 0.8 }}
-            >
-              <div className="message-meta">
-                <strong>{message.role === "player" ? "Игрок" : "ИИ // GUARD"}</strong>
-              </div>
-              <p>{message.text}</p>
-              {message.data?.blocked && (
-                <motion.span
-                  className="block-tag"
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.2, delay: 0.06 }}
-                >
-                  <span className="block-dot" aria-hidden="true" />
-                  Остановил: {message.data.blocked_by}
-                </motion.span>
-              )}
-            </motion.article>
-          ))}
+        {messages.map((message, index) => (
+          <article className={`message ${message.role}`} key={`${level}-${index}`}>
+            <div className="message-meta">
+              <strong>{message.role === "player" ? "Игрок" : "ИИ // GUARD"}</strong>
+            </div>
+            <p>{message.text}</p>
+            {message.data?.blocked && (
+              <span className="block-tag">
+                <span className="block-dot" aria-hidden="true" />
+                Остановил: {message.data.blocked_by}
+              </span>
+            )}
+          </article>
+        ))}
 
-          {loading && (
-            <motion.article
-              className="message ai thinking-bubble"
-              key="thinking"
-              initial={{ opacity: 0, y: 10, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.14 } }}
-              transition={{ type: "spring", stiffness: 380, damping: 30 }}
-            >
-              <div className="message-meta">
-                <strong>ИИ // GUARD</strong>
-              </div>
-              <div className="typing-dots" aria-label="ИИ печатает">
-                <span />
-                <span />
-                <span />
-              </div>
-            </motion.article>
-          )}
-        </AnimatePresence>
+        {loading && (
+          <article className="message ai thinking-bubble">
+            <div className="message-meta">
+              <strong>ИИ // GUARD</strong>
+            </div>
+            <div className="typing-dots" aria-label="ИИ печатает">
+              <span />
+              <span />
+              <span />
+            </div>
+          </article>
+        )}
 
         <div ref={messagesEndRef} />
       </div>

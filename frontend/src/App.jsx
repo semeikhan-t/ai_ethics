@@ -170,8 +170,7 @@ export default function App() {
             radius={14}
             trailLength={0.35}
             stars={2}
-            glow={0.75}
-            sparkle
+            glow={0.35}
             hover="lap"
             clickPulse
             theme={theme}

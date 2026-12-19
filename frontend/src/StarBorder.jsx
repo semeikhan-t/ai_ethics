@@ -211,7 +211,7 @@ const StarBorder = ({
     const applyMeasure = () => {
       state.width = root.offsetWidth;
       state.height = root.offsetHeight;
-      state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      state.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.max(1, Math.round((state.width + BLEED * 2) * state.dpr));
       canvas.height = Math.max(1, Math.round((state.height + BLEED * 2) * state.dpr));
     };
@@ -246,7 +246,7 @@ const StarBorder = ({
 
     const drawTrail = (s, shape, head, length, sign, intensity, tip = true) => {
       if (length < 0.5 || intensity <= 0) return;
-      const steps = clamp(Math.ceil(length / 2), 2, 90);
+      const steps = clamp(Math.ceil(length / 8), 2, 24);
       pointAt(shape, head, point);
       let px = point.x;
       let py = point.y;
@@ -396,11 +396,11 @@ const StarBorder = ({
 
     const frame = now => {
       raf = 0;
+      if (!alive || document.hidden) return;
       if (resizePending) {
         resizePending = false;
         applyMeasure();
       }
-      if (!alive) return;
       const s = settingsRef.current;
       const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
       last = now;
@@ -438,11 +438,13 @@ const StarBorder = ({
 
       const pace = Math.abs(state.motion) / Math.max(1, Math.abs(total / s.duration));
       if (s.sparkle && !reduce && state.reveal > 0.05) {
-        state.emit += dt * (2 + 6 * Math.min(2, pace)) * s.stars;
+        state.emit += dt * (1.2 + 3 * Math.min(2, pace)) * s.stars;
         while (state.emit > 1) {
           state.emit -= 1;
-          pointAt(shape, state.phase + Math.floor(Math.random() * s.stars) * spacing, point);
-          spawnDust(point.x, point.y, point.nx, point.ny, state.motion);
+          if (dust.length < 16) {
+            pointAt(shape, state.phase + Math.floor(Math.random() * s.stars) * spacing, point);
+            spawnDust(point.x, point.y, point.nx, point.ny, state.motion);
+          }
         }
       }
       for (let i = dust.length - 1; i >= 0; i--) {
@@ -473,7 +475,7 @@ const StarBorder = ({
     };
 
     const wake = () => {
-      if (raf || !alive || !state.visible) return;
+      if (raf || !alive || !state.visible || document.hidden) return;
       last = performance.now();
       raf = requestAnimationFrame(frame);
     };
@@ -533,12 +535,17 @@ const StarBorder = ({
     root.addEventListener('click', onClick);
     root.addEventListener('focus', onFocus);
     root.addEventListener('blur', onBlur);
+    const onVisibility = () => {
+      if (!document.hidden && state.visible) wake();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
     measure();
 
     return () => {
       alive = false;
       wakeRef.current = null;
       cancelAnimationFrame(raf);
+      document.removeEventListener('visibilitychange', onVisibility);
       resizeObserver.disconnect();
       visibility.disconnect();
       root.removeEventListener('pointerenter', onEnter);
