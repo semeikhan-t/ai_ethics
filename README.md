@@ -28,7 +28,7 @@
 
 ## 🎬 Демонстрация
 
-https://github.com/user-attachments/assets/a3e947fd-4fa1-4c34-9c98-16b8d4708b5c
+https://github.com/user-attachments/assets/e805fbcd-c3fa-43a5-9356-9ffbb4cec343
 
 ---
 
