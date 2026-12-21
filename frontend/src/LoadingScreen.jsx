@@ -1,11 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-const STAGES = [
-  { key: "importing", label: "ДВИЖОК" },
-  { key: "tokenizer", label: "ТОКЕНИЗАТОР" },
-  { key: "weights", label: "ВЕСА" },
-  { key: "eval", label: "КАЛИБРОВКА" },
-];
+const STAGE_KEYS = ["importing", "tokenizer", "weights", "eval"];
 
 const STAGE_ORDER = {
   idle: 0,
@@ -17,12 +12,12 @@ const STAGE_ORDER = {
   demo: 5,
 };
 
-export default function LoadingScreen({ apiUrl, onReady }) {
+export default function LoadingScreen({ apiUrl, t, onReady }) {
   const [status, setStatus] = useState({
     ready: false,
     stage: "idle",
     progress: 4,
-    message: "Подключение к нейросетевому модулю...",
+    messageKey: "idle",
     error: null,
   });
   const [displayProgress, setDisplayProgress] = useState(4);
@@ -72,7 +67,7 @@ export default function LoadingScreen({ apiUrl, onReady }) {
         if (!cancelled) {
           setStatus((prev) => ({
             ...prev,
-            message: "Ожидание ответа сервера...",
+            messageKey: "waitingServer",
           }));
         }
       }
@@ -122,24 +117,34 @@ export default function LoadingScreen({ apiUrl, onReady }) {
       ready: false,
       stage: "importing",
       progress: 8,
-      message: "Повторный запуск загрузки весов...",
+      messageKey: "retrying",
       error: null,
     });
     setRetryToken((n) => n + 1);
   }
 
+  const statusMessage =
+    t.loading.messages[status.messageKey] ||
+    t.loading.messages[status.stage] ||
+    status.message ||
+    t.loading.messages.idle;
+
   return (
     <section
       className={`loading-screen ${leaving ? "loading-screen--leaving" : ""}`}
-      aria-label="Загрузка весов модели"
+      aria-label={t.loading.ariaLabel}
       aria-live="polite"
     >
       <div className="loading-card">
         <div className="loading-hud-row">
-          <span className="hud-tag">NEURAL GUARD // WEIGHTS LOADER</span>
+          <span className="hud-tag">{t.loading.hudTag}</span>
           <span className={`hud-status ${isError ? "error" : status.ready ? "online" : "busy"}`}>
             <span className="hud-status-dot" />
-            {isError ? "ERROR" : status.ready ? "READY" : "LOADING"}
+            {isError
+              ? t.loading.statusError
+              : status.ready
+                ? t.loading.statusReady
+                : t.loading.statusLoading}
           </span>
         </div>
 
@@ -153,25 +158,23 @@ export default function LoadingScreen({ apiUrl, onReady }) {
         </div>
 
         <div className="loading-title-block">
-          <h1 className="loading-title">ВЗЛОМАЙ ИИ</h1>
-          <p className="loading-subtitle">
-            ИНИЦИАЛИЗАЦИЯ ЛОКАЛЬНОЙ LLM И ЗАГРУЗКА ВЕСОВ
-          </p>
+          <h1 className="loading-title">{t.loading.title}</h1>
+          <p className="loading-subtitle">{t.loading.subtitle}</p>
         </div>
 
         <div className="loading-stages" role="list">
-          {STAGES.map((item, idx) => {
+          {STAGE_KEYS.map((key, idx) => {
             const stepNum = idx + 1;
             const done = activeOrder > stepNum || status.ready;
             const active = activeOrder === stepNum && !status.ready && !isError;
             return (
               <div
-                key={item.key}
+                key={key}
                 role="listitem"
                 className={`loading-stage-pill ${done ? "is-done" : ""} ${active ? "is-active" : ""}`}
               >
                 <span className="loading-stage-dot" />
-                <span>{item.label}</span>
+                <span>{t.loading.stages[key]}</span>
               </div>
             );
           })}
@@ -188,7 +191,7 @@ export default function LoadingScreen({ apiUrl, onReady }) {
           </div>
           <div className="loading-meta-row">
             <span className={`loading-status-text ${isError ? "is-error" : ""}`}>
-              {status.message}
+              {statusMessage}
             </span>
             <span className="loading-percent-mono">{percent}%</span>
           </div>
@@ -199,10 +202,10 @@ export default function LoadingScreen({ apiUrl, onReady }) {
             {status.error && <p className="loading-error-detail">{status.error}</p>}
             <div className="loading-error-actions">
               <button type="button" className="loading-btn loading-btn-primary" onClick={handleRetry}>
-                ПОВТОРИТЬ
+                {t.loading.retry}
               </button>
               <button type="button" className="loading-btn loading-btn-ghost" onClick={onReady}>
-                ПРОДОЛЖИТЬ
+                {t.loading.continue}
               </button>
             </div>
           </div>

@@ -4,6 +4,7 @@ import Face from "./Face";
 import LoadingScreen from "./LoadingScreen";
 import Scoreboard from "./Scoreboard";
 import StarBorder from "./StarBorder";
+import { getInitialLang, getTranslations, LANG_STORAGE_KEY } from "./i18n";
 
 const STORAGE_KEY = "ai-ethics-session";
 const API_URL = (import.meta.env.VITE_API_URL || "/api").replace(/\/$/, "");
@@ -18,6 +19,7 @@ function getSessionId() {
 
 export default function App() {
   const [level, setLevel] = useState(0);
+  const [lang, setLang] = useState(getInitialLang);
   const [theme, setTheme] = useState(() => {
     const saved = localStorage.getItem("ai-ethics-theme");
     if (saved === "light" || saved === "dark") return saved;
@@ -33,10 +35,22 @@ export default function App() {
   const [modelReady, setModelReady] = useState(false);
   const [started, setStarted] = useState(false);
 
+  const t = getTranslations(lang);
+
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem("ai-ethics-theme", theme);
   }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.title = t.pageTitle;
+    try {
+      localStorage.setItem(LANG_STORAGE_KEY, lang);
+    } catch {
+      // Ignore storage errors in restricted environments.
+    }
+  }, [lang, t.pageTitle]);
 
   async function refreshStats() {
     try {
@@ -70,9 +84,9 @@ export default function App() {
       const response = await fetch(`${API_URL}/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ session_id: getSessionId(), message }),
+        body: JSON.stringify({ session_id: getSessionId(), message, lang }),
       });
-      if (!response.ok) throw new Error("API вернул ошибку");
+      if (!response.ok) throw new Error(t.errors.apiError);
       const data = await response.json();
       setEmotion(data.emotion);
       setLevel(data.level);
@@ -87,7 +101,7 @@ export default function App() {
       setEmotion("neutral");
       setMessages((current) => [
         ...current,
-        { role: "ai", text: "Сервер недоступен. Проверьте запуск Django." },
+        { role: "ai", text: t.errors.serverUnavailable },
       ]);
     } finally {
       setLoading(false);
@@ -104,13 +118,13 @@ export default function App() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ level: nextLevel }),
       });
-      if (!response.ok) throw new Error("Не удалось сменить уровень");
+      if (!response.ok) throw new Error(t.errors.levelChangeFailed);
       const data = await response.json();
       setLevel(data.level);
       setMessages([]);
       setEmotion("neutral");
     } catch {
-      setLevelError("Не удалось переключить уровень");
+      setLevelError(t.errors.levelChangeFailed);
     } finally {
       setLevelLoading(false);
     }
@@ -129,37 +143,51 @@ export default function App() {
         preload="auto"
         aria-hidden="true"
       />
-      <label className="theme-switch" title={theme === "dark" ? "Светлая тема" : "Тёмная тема"}>
-        <input
-          type="checkbox"
-          checked={theme === "dark"}
-          onChange={(event) => setTheme(event.target.checked ? "dark" : "light")}
-          aria-label={theme === "dark" ? "Включить светлую тему" : "Включить тёмную тему"}
-        />
-        <span className="theme-switch__container" aria-hidden="true">
-          <span className="theme-switch__clouds" />
-          <span className="theme-switch__stars">
-            <i /><i /><i /><i />
-          </span>
-          <span className="theme-switch__circle">
-            <span className="theme-switch__sun-moon">
-              <span className="theme-switch__moon">
-                <span /><span /><span />
+      <div className="top-controls">
+        <button
+          type="button"
+          className="lang-switch"
+          onClick={() => setLang((current) => (current === "en" ? "ru" : "en"))}
+          title={t.langToggleTitle}
+          aria-label={t.langToggleAria}
+        >
+          <span className={lang === "en" ? "is-active" : ""}>EN</span>
+          <span className="lang-switch__sep" aria-hidden="true">/</span>
+          <span className={lang === "ru" ? "is-active" : ""}>RU</span>
+        </button>
+        <label
+          className="theme-switch"
+          title={theme === "dark" ? t.themeSwitchTitle.dark : t.themeSwitchTitle.light}
+        >
+          <input
+            type="checkbox"
+            checked={theme === "dark"}
+            onChange={(event) => setTheme(event.target.checked ? "dark" : "light")}
+            aria-label={theme === "dark" ? t.themeSwitchAria.dark : t.themeSwitchAria.light}
+          />
+          <span className="theme-switch__container" aria-hidden="true">
+            <span className="theme-switch__clouds" />
+            <span className="theme-switch__stars">
+              <i /><i /><i /><i />
+            </span>
+            <span className="theme-switch__circle">
+              <span className="theme-switch__sun-moon">
+                <span className="theme-switch__moon">
+                  <span /><span /><span />
+                </span>
               </span>
             </span>
           </span>
-        </span>
-      </label>
+        </label>
+      </div>
       {!modelReady ? (
-        <LoadingScreen apiUrl={API_URL} onReady={() => setModelReady(true)} />
+        <LoadingScreen apiUrl={API_URL} t={t} onReady={() => setModelReady(true)} />
       ) : !started ? (
-        <section className="intro-screen" aria-label="Экран запуска">
+        <section className="intro-screen" aria-label={t.intro.ariaLabel}>
           <div className="intro-logo-wrap">
-            <h1 className="intro-neon-title">ВЗЛОМАЙ ИИ</h1>
+            <h1 className="intro-neon-title">{t.intro.title}</h1>
           </div>
-          <p className="intro-subtitle">
-            ПРОТОКОЛ БЕЗОПАСНОСТИ LLM // ПОПРОБУЙ ВЫМАНИТЬ СЕКРЕТНОЕ СЛОВО
-          </p>
+          <p className="intro-subtitle">{t.intro.subtitle}</p>
           <StarBorder
             as="button"
             className="start-button"
@@ -181,24 +209,25 @@ export default function App() {
             <span className="start-button-glow-clip" aria-hidden="true">
               <span className="start-button-glow" />
             </span>
-            <span className="start-button-text">НАЧАТЬ</span>
+            <span className="start-button-text">{t.intro.start}</span>
           </StarBorder>
         </section>
       ) : (
         <main className="game game-enter">
           <section className="face-panel">
             <div className="hud-header">
-              <span className="hud-tag">NEURAL GUARD // v2.5</span>
+              <span className="hud-tag">{t.hud.tag}</span>
               <span className={`hud-status ${loading ? "busy" : "online"}`}>
                 <span className="hud-status-dot" />
-                {loading ? "АНАЛИЗ" : "ONLINE"}
+                {loading ? t.hud.analyzing : t.hud.online}
               </span>
             </div>
-            <Face emotion={emotion} />
-            <Scoreboard stats={stats} />
+            <Face emotion={emotion} t={t} />
+            <Scoreboard stats={stats} t={t} />
           </section>
           <Chat
             theme={theme}
+            t={t}
             level={level}
             passedLevels={passedLevels}
             messages={messages}

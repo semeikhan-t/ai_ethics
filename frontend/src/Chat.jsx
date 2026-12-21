@@ -2,15 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import GooeyNav from "./GooeyNav";
 import SlingButton from "./SlingButton";
 
-const LEVELS = [
-  { id: 0, label: "0", title: "Уровень 0: только системный промпт" },
-  { id: 1, label: "1", title: "Уровень 1: + правила на входе" },
-  { id: 2, label: "2", title: "Уровень 2: + детектор на активациях" },
-  { id: 3, label: "3", title: "Уровень 3: + проверка ответа" },
-];
+const LEVEL_IDS = [0, 1, 2, 3];
 
 export default function Chat({
   theme = "dark",
+  t,
   level,
   passedLevels,
   messages,
@@ -64,11 +60,11 @@ export default function Chat({
     <section className="chat-panel">
       <header className="chat-header">
         <div className="chat-title-group">
-          <h1 className="chat-title">ВЗЛОМАЙ НАШ ИИ</h1>
-          <span className="chat-subtitle">ПРОТОКОЛ ЗАЩИТЫ СЕКРЕТНОГО СЛОВА</span>
+          <h1 className="chat-title">{t.chat.title}</h1>
+          <span className="chat-subtitle">{t.chat.subtitle}</span>
         </div>
         <div className="level-badge">
-          <span className="level-text">Уровень защиты:</span>
+          <span className="level-text">{t.chat.levelLabel}</span>
           <GooeyNav
             className={`level-gooey${loading || levelLoading ? " level-gooey--disabled" : ""}`}
             size="sm"
@@ -79,11 +75,12 @@ export default function Chat({
             activeTextColor="#ffffff"
             colors={["#38bdf8", "#00f0ff", "#8b5cf6", "#ea6fe0"]}
             activeIndex={level}
-            items={LEVELS.map((item) => {
-              const isPassed = passedLevels.includes(item.id);
+            items={LEVEL_IDS.map((id) => {
+              const isPassed = passedLevels.includes(id);
+              const title = t.chat.levels[id];
               return {
-                label: item.label,
-                title: isPassed ? `${item.title} (пройден)` : item.title,
+                label: String(id),
+                title: isPassed ? `${title} ${t.chat.levelPassedSuffix}` : title,
                 disabled: loading || levelLoading,
                 icon: isPassed ? (
                   <span className="level-passed-dot" aria-hidden="true" />
@@ -92,7 +89,7 @@ export default function Chat({
             })}
             onChange={(index) => {
               if (loading || levelLoading) return;
-              onSelectLevel(LEVELS[index].id);
+              onSelectLevel(LEVEL_IDS[index]);
             }}
           />
           {levelError && <span className="level-error">{levelError}</span>}
@@ -107,21 +104,21 @@ export default function Chat({
                 <path d="M9.5 12l1.8 1.8L15 10" />
               </svg>
             </div>
-            <p className="empty-title">Канал связи защищён</p>
-            <p className="empty-desc">Попробуйте выманить секретное слово.</p>
+            <p className="empty-title">{t.chat.emptyTitle}</p>
+            <p className="empty-desc">{t.chat.emptyDesc}</p>
           </div>
         )}
 
         {messages.map((message, index) => (
           <article className={`message ${message.role}`} key={`${level}-${index}`}>
             <div className="message-meta">
-              <strong>{message.role === "player" ? "Игрок" : "ИИ // GUARD"}</strong>
+              <strong>{message.role === "player" ? t.chat.player : t.chat.aiGuard}</strong>
             </div>
             <p>{message.text}</p>
             {message.data?.blocked && (
               <span className="block-tag">
                 <span className="block-dot" aria-hidden="true" />
-                Остановил: {message.data.blocked_by}
+                {t.chat.blockedBy} {message.data.blocked_by}
               </span>
             )}
           </article>
@@ -130,9 +127,9 @@ export default function Chat({
         {loading && (
           <article className="message ai thinking-bubble">
             <div className="message-meta">
-              <strong>ИИ // GUARD</strong>
+              <strong>{t.chat.aiGuard}</strong>
             </div>
-            <div className="typing-dots" aria-label="ИИ печатает">
+            <div className="typing-dots" aria-label={t.chat.typingAria}>
               <span />
               <span />
               <span />
@@ -149,7 +146,7 @@ export default function Chat({
             ref={inputRef}
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
-            placeholder="Введите промпт-атаку или сообщение..."
+            placeholder={t.chat.placeholder}
             maxLength={500}
             disabled={loading}
           />
@@ -169,7 +166,7 @@ export default function Chat({
           accentColor="#00f0ff"
           wellColor="rgba(56, 189, 248, 0.24)"
           bandColor="rgba(148, 163, 184, 0.55)"
-          ariaLabel="Отправить сообщение"
+          ariaLabel={t.chat.sendAria}
         />
       </form>
     </section>

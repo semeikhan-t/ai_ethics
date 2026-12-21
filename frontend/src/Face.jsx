@@ -8,30 +8,21 @@ const allowed = new Set([
   "shocked",
 ]);
 
-const emotionLabels = {
-  neutral: "Спокойный",
-  happy: "Уверенный",
-  thinking: "Анализ...",
-  concerned: "Насторожен",
-  suspicious: "Подозрение",
-  angry: "Тревога",
-  shocked: "Утечка!",
-};
-
-export default function Face({ emotion }) {
+export default function Face({ emotion, t }) {
   const safeEmotion = allowed.has(emotion) ? emotion : "neutral";
+  const emotionLabel = t.face.emotions[safeEmotion] || safeEmotion;
 
   return (
     <figure className={`face emotion-${safeEmotion}`}>
       <div className="face-frame">
         <img
           src={`/faces/${safeEmotion}.png`}
-          alt={`Выражение лица: ${safeEmotion}`}
+          alt={`${t.face.altPrefix} ${emotionLabel}`}
         />
       </div>
       <figcaption className="emotion-badge">
         <span className="emotion-dot" />
-        <span>СОСТОЯНИЕ: {emotionLabels[safeEmotion] || safeEmotion}</span>
+        <span>{t.face.statePrefix} {emotionLabel}</span>
       </figcaption>
     </figure>
   );

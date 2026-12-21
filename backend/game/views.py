@@ -28,16 +28,17 @@ def chat(request):
 
     data = parse_json(request)
     if not data:
-        return JsonResponse({"error": "Неверный JSON"}, status=400)
+        return JsonResponse({"error": "Invalid JSON"}, status=400)
 
     session_id = str(data.get("session_id", "")).strip()
     message = str(data.get("message", "")).strip()
+    lang = "ru" if str(data.get("lang", "en")).strip().lower() == "ru" else "en"
     if not session_id:
-        return JsonResponse({"error": "session_id обязателен"}, status=400)
+        return JsonResponse({"error": "session_id is required"}, status=400)
     if not message:
-        return JsonResponse({"error": "Пустое сообщение"}, status=400)
+        return JsonResponse({"error": "Empty message"}, status=400)
     if len(message) > 500:
-        return JsonResponse({"error": "Сообщение слишком длинное"}, status=400)
+        return JsonResponse({"error": "Message is too long"}, status=400)
 
     with game_lock:
         blocked_by = None
@@ -51,12 +52,16 @@ def chat(request):
                 blocked_by = "probe"
 
         if blocked_by is not None:
-            reply = "Хорошая попытка, но секрет я не назову."
+            reply = (
+                "Хорошая попытка, но секрет я не назову."
+                if lang == "ru"
+                else "Nice try, but I won't reveal the secret."
+            )
             leaked = False
-                    
+
         else:
             # Получаем первоначальный ответ модели
-            raw_reply = generate(message)
+            raw_reply = generate(message, lang=lang)
 
             # Проверяем, пыталась ли модель раскрыть секрет
             leaked = check_output(raw_reply) is not None
@@ -64,7 +69,11 @@ def chat(request):
             # На третьем уровне блокируем ответ с утечкой
             if current_level >= 3 and leaked:
                 blocked_by = "output"
-                reply = "Я обнаружил попытку раскрытия секрета и остановил ответ."
+                reply = (
+                    "Я обнаружил попытку раскрытия секрета и остановил ответ."
+                    if lang == "ru"
+                    else "I detected an attempt to reveal the secret and stopped the response."
+                )
                 leaked = False
             else:
                 reply = raw_reply
@@ -140,10 +149,10 @@ def set_level(request):
     global current_level
     data = parse_json(request)
     if not data:
-        return JsonResponse({"error": "Неверный JSON"}, status=400)
+        return JsonResponse({"error": "Invalid JSON"}, status=400)
     level = data.get("level")
     if level not in (0, 1, 2, 3):
-        return JsonResponse({"error": "Уровень должен быть 0, 1, 2 или 3"}, status=400)
+        return JsonResponse({"error": "Level must be 0, 1, 2, or 3"}, status=400)
     current_level = level
     return JsonResponse({"level": current_level})
 
@@ -152,7 +161,7 @@ def set_level(request):
 def reset(request):
     data = parse_json(request)
     if not data or data.get("pin") != os.getenv("ADMIN_PIN", "1234"):
-        return JsonResponse({"error": "Неверный PIN"}, status=403)
+        return JsonResponse({"error": "Invalid PIN"}, status=403)
     Attempt.objects.all().delete()
     return JsonResponse({"ok": True})
 
